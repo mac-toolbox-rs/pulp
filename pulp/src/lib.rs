@@ -1268,7 +1268,7 @@ pub trait Simd: Seal + Debug + Copy + Send + Sync + 'static {
 	}
 	#[inline(always)]
 	fn partial_store_i16s(self, slice: &mut [i16], values: Self::i16s) {
-		self.partial_store_u16s(bytemuck::cast_slice_mut(slice), cast(values))
+		self.partial_store_u8s(bytemuck::cast_slice_mut(slice), cast(values))
 	}
 	#[inline(always)]
 	fn partial_store_i32s(self, slice: &mut [i32], values: Self::i32s) {
