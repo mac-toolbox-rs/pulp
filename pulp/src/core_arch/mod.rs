@@ -1,3 +1,4 @@
+#[cfg_attr(target_arch = "powerpc", allow(unused_imports))]
 mod arch {
 	#[cfg(target_arch = "aarch64")]
 	pub use core::arch::aarch64::*;
@@ -80,6 +81,14 @@ macro_rules! feature_detected {
 	};
 }
 
+#[cfg(all(feature = "std", feature = "nightly", target_arch = "powerpc"))]
+#[macro_export]
+macro_rules! feature_detected {
+	($feature: tt) => {
+		::std::arch::is_powerpc_feature_detected!($feature)
+	};
+}
+
 #[cfg(target_arch = "wasm32")]
 #[macro_export]
 macro_rules! feature_detected {
@@ -131,7 +140,7 @@ macro_rules! feature_detected {
 			target_arch = "x86",
 			target_arch = "x86_64",
 			target_arch = "aarch64",
-			all(feature = "nightly", target_arch = "arm")
+			all(feature = "nightly", any(target_arch = "arm", target_arch = "powerpc"))
 		)
 	),
 	all(any(
@@ -215,6 +224,14 @@ macro_rules! __impl_type {
     ("neon") => { $crate::core_arch::aarch32::Neon };
 }
 
+#[cfg(all(feature = "nightly", target_arch = "powerpc"))]
+#[doc(hidden)]
+#[rustfmt::skip]
+#[macro_export]
+macro_rules! __impl_type {
+    ("altivec") => { $crate::core_arch::powerpc::Altivec };
+}
+
 #[cfg(target_arch = "aarch64")]
 #[doc(hidden)]
 #[rustfmt::skip]
@@ -290,7 +307,7 @@ macro_rules! __impl_type {
 	target_arch = "x86",
 	target_arch = "aarch64",
 	target_arch = "wasm32",
-	all(feature = "nightly", target_arch = "arm")
+	all(feature = "nightly", any(target_arch = "arm", target_arch = "powerpc"))
 )))]
 #[doc(hidden)]
 #[rustfmt::skip]
@@ -482,3 +499,7 @@ pub mod aarch32;
 #[cfg(target_arch = "wasm32")]
 #[cfg_attr(docsrs, doc(cfg(target_arch = "wasm32")))]
 pub mod wasm;
+
+#[cfg(all(feature = "nightly", target_arch = "powerpc"))]
+#[cfg_attr(docsrs, doc(cfg(all(feature = "nightly", target_arch = "powerpc"))))]
+pub mod powerpc;

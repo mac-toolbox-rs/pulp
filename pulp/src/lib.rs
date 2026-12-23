@@ -87,6 +87,16 @@
 	feature(arm_target_feature),
 	feature(stdarch_arm_feature_detection)
 )]
+// So is AltiVec (rust-lang/rust#111145).
+#![cfg_attr(
+	all(feature = "nightly", target_arch = "powerpc"),
+	feature(stdarch_powerpc),
+	feature(powerpc_target_feature)
+)]
+#![cfg_attr(
+	all(feature = "nightly", feature = "std", target_arch = "powerpc"),
+	feature(stdarch_powerpc_feature_detection)
+)]
 #![cfg_attr(not(feature = "std"), no_std)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
@@ -1264,11 +1274,11 @@ pub trait Simd: Seal + Debug + Copy + Send + Sync + 'static {
 	}
 	#[inline(always)]
 	fn partial_store_i8s(self, slice: &mut [i8], values: Self::i8s) {
-		self.partial_store_u16s(bytemuck::cast_slice_mut(slice), cast(values))
+		self.partial_store_u8s(bytemuck::cast_slice_mut(slice), cast(values))
 	}
 	#[inline(always)]
 	fn partial_store_i16s(self, slice: &mut [i16], values: Self::i16s) {
-		self.partial_store_u8s(bytemuck::cast_slice_mut(slice), cast(values))
+		self.partial_store_u16s(bytemuck::cast_slice_mut(slice), cast(values))
 	}
 	#[inline(always)]
 	fn partial_store_i32s(self, slice: &mut [i32], values: Self::i32s) {
@@ -3372,6 +3382,9 @@ match_cfg!(
 		const { target_arch = "wasm32" } => {
 			pub use wasm::Arch;
 		},
+		const { all(feature = "nightly", target_arch = "powerpc") } => {
+			pub use powerpc::Arch;
+		},
 		_ => {
 			#[derive(Debug, Clone, Copy)]
 			#[non_exhaustive]
@@ -3574,6 +3587,11 @@ pub mod wasm;
 #[cfg_attr(docsrs, doc(cfg(target_arch = "aarch64")))]
 /// Low level aarch64 API.
 pub mod aarch64;
+
+/// Low level PowerPC API (AltiVec).
+#[cfg(all(feature = "nightly", target_arch = "powerpc"))]
+#[cfg_attr(docsrs, doc(cfg(all(feature = "nightly", target_arch = "powerpc"))))]
+pub mod powerpc;
 
 /// Low level 32-bit ARM NEON API.
 #[cfg(all(feature = "nightly", target_arch = "arm"))]
